@@ -12,27 +12,27 @@ public class ValidatorTest {
 
     @Test
     void shouldReturnNoErrorsForCorrectLine() {
-        List<String> errors = validator.validateLine("Test;Test");
+        List<String> errors = validator.validateCsvLine("Test;Test");
         assertTrue(errors.isEmpty());
     }
 
     @Test
     void shouldReturnErrorForEmptyLine() {
-        List<String> errors = validator.validateLine("");
+        List<String> errors = validator.validateCsvLine("");
         assertEquals(1, errors.size());
         assertEquals("Linia nie może być pusta.", errors.getFirst());
     }
 
     @Test
     void shouldReturnErrorForIncorrectColumnNumber() {
-        List<String> errors = validator.validateLine("Test;Test;Test");
+        List<String> errors = validator.validateCsvLine("Test;Test;Test");
         assertEquals(1, errors.size());
         assertEquals("Nieprawidłowa liczba kolumn.", errors.getFirst());
     }
 
     @Test
     void shouldReturnErrorForBlankInput() {
-        List<String> errors = validator.validateLine("    ");
+        List<String> errors = validator.validateCsvLine("    ");
         assertEquals(1, errors.size());
         assertEquals("Linia nie może być pusta.", errors.getFirst());
     }

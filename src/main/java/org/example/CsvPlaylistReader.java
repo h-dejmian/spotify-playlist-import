@@ -18,7 +18,7 @@ public class CsvPlaylistReader implements PlaylistReader {
             for (int i = 0; i < lines.size(); i++) {
                 String line = lines.get(i);
 
-                List<String> lineErrors = validator.validateLine(line);
+                List<String> lineErrors = validator.validateCsvLine(line);
                 if (!lineErrors.isEmpty()) {
                     addErrors(i, lineErrors, errorList);
                     continue;
