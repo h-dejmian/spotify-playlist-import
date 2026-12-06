@@ -65,7 +65,7 @@ public class ValidatorTest {
         Song song = new Song("   ", "   ");
         List<String> errors = validator.validateSong(song);
         assertEquals(2, errors.size());
-        assertEquals("Tytuł piosenki nie może być pusty.", errors.get(0));
-        assertEquals("Artysta nie może być pusty.", errors.get(1));
+        assertEquals("Artysta nie może być pusty.", errors.get(0));
+        assertEquals("Tytuł piosenki nie może być pusty.", errors.get(1));
     }
 }
