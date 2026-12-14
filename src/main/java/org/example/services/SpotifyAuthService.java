@@ -1,7 +1,8 @@
-package org.example;
+package org.example.services;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+import org.example.AuthorizationResult;
 
 import java.awt.Desktop;
 import java.io.IOException;
@@ -42,10 +43,11 @@ public class SpotifyAuthService {
         this.redirectUri = Objects.requireNonNull(redirectUri);
     }
 
-    public void authorize() {
+    public AuthorizationResult authorize() {
         try {
             authorizationCode = null;
             authorizationError = null;
+            callbackServer = null;
             authorizationLatch = new CountDownLatch(1);
             state = generateState();
             codeVerifier = generateCodeVerifier();
@@ -63,6 +65,7 @@ public class SpotifyAuthService {
             if (authorizationError != null) {
                 throw new RuntimeException(authorizationError);
             }
+            return new AuthorizationResult(authorizationCode, codeVerifier);
         } catch (IOException e) {
             throw new RuntimeException("Nie udało się uruchomić serwera callback.", e);
         }
