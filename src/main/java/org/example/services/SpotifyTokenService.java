@@ -14,16 +14,23 @@ import java.nio.charset.StandardCharsets;
 import java.util.Objects;
 
 public class SpotifyTokenService {
-    private static final String TOKEN_ENDPOINT = "https://accounts.spotify.com/api/token";
     private final HttpClient httpClient;
     private final String clientId;
     private final String redirectUri;
     private final ObjectMapper objectMapper = new ObjectMapper();
+    private final URI tokenEndpoint;
 
     public SpotifyTokenService(HttpClient httpClient, String clientId, String redirectUri) {
+        this(httpClient, clientId, redirectUri,
+                URI.create("https://accounts.spotify.com/api/token"));
+    }
+
+    public SpotifyTokenService(HttpClient httpClient, String clientId,
+                               String redirectUri, URI tokenEndpoint) {
         this.httpClient = httpClient;
         this.clientId = clientId;
         this.redirectUri = redirectUri;
+        this.tokenEndpoint = tokenEndpoint;
     }
 
     public SpotifyTokenResponse exchangeCodeForToken(AuthorizationResult authorizationResult) {
@@ -37,7 +44,7 @@ public class SpotifyTokenService {
                 );
 
         HttpRequest request = HttpRequest.newBuilder()
-                .uri(URI.create(TOKEN_ENDPOINT))
+                .uri(tokenEndpoint)
                 .header("Content-Type", "application/x-www-form-urlencoded")
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
