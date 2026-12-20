@@ -21,6 +21,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Consumer;
 
 public class SpotifyAuthService {
     private static final String POOL = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-._~";
@@ -28,19 +29,34 @@ public class SpotifyAuthService {
     private static final int CODE_VERIFIER_LENGTH = 64;
     private static final String AUTHORIZATION_ENDPOINT = "https://accounts.spotify.com/authorize";
     private static final String SCOPE_PLAYLIST_MODIFY_PRIVATE = "playlist-modify-private";
+    private static final int MAX_PORT_VALUE = 65535;
+    private static final int MIN_PORT_VALUE = 0;
 
     private final String clientId;
-    private final String redirectUri;
+    private final int callbackPort;
     private String state;
     private String codeVerifier;
     private HttpServer callbackServer;
     private String authorizationCode;
     private CountDownLatch authorizationLatch;
     private String authorizationError;
+    private final Consumer<URI> browserLauncher;
 
-    public SpotifyAuthService(String clientId, String redirectUri) {
+    public SpotifyAuthService(String clientId, int callbackPort) {
+        this(clientId, callbackPort, SpotifyAuthService::openBrowser);
+    }
+
+    public SpotifyAuthService(
+            String clientId,
+            int callbackPort,
+            Consumer<URI> browserLauncher
+    ) {
+        if (callbackPort < MIN_PORT_VALUE || callbackPort > MAX_PORT_VALUE) {
+            throw new IllegalArgumentException("Nieprawidłowy port callback.");
+        }
         this.clientId = Objects.requireNonNull(clientId);
-        this.redirectUri = Objects.requireNonNull(redirectUri);
+        this.callbackPort = callbackPort;
+        this.browserLauncher = Objects.requireNonNull(browserLauncher);
     }
 
     public AuthorizationResult authorize() {
@@ -53,10 +69,11 @@ public class SpotifyAuthService {
             codeVerifier = generateCodeVerifier();
             String codeChallenge = generateCodeChallenge(codeVerifier);
 
+            startCallbackServer();
+
             URI authorizationUri = buildAuthorizationUri(codeChallenge);
 
-            startCallbackServer();
-            openBrowser(authorizationUri);
+            browserLauncher.accept(authorizationUri);
 
             boolean authorized = authorizationLatch.await(2, TimeUnit.MINUTES);
             if (!authorized) {
@@ -114,7 +131,7 @@ public class SpotifyAuthService {
         String query = String.join("&",
                 "client_id=" + encode(clientId),
                 "response_type=code",
-                "redirect_uri=" + encode(redirectUri),
+                "redirect_uri=" + encode(buildRedirectUri()),
                 "code_challenge_method=S256",
                 "code_challenge=" + encode(codeChallenge),
                 "state=" + encode(state),
@@ -128,7 +145,7 @@ public class SpotifyAuthService {
         return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 
-    private void openBrowser(URI authorizationUri) {
+    private static void openBrowser(URI authorizationUri) {
         try {
             if (!Desktop.isDesktopSupported() || !Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
                 throw new RuntimeException("Otwarcie przeglądarki jest niedozwoloną operacją.");
@@ -141,7 +158,7 @@ public class SpotifyAuthService {
 
     private void startCallbackServer() throws IOException {
         callbackServer = HttpServer.create(
-                new InetSocketAddress("127.0.0.1", 8080),
+                new InetSocketAddress("127.0.0.1", callbackPort),
                 0
         );
 
@@ -156,6 +173,8 @@ public class SpotifyAuthService {
             String returnedState = queryParams.get("state");
             if (!Objects.equals(state, returnedState)) {
                 sendResponse(httpExchange, 400, "Nieprawidłowy parametr stanu. Autoryzacja zakończona niepowodzeniem.");
+                authorizationError = "Nieprawidłowy parametr state.";
+                authorizationLatch.countDown();
                 return;
             }
 
@@ -215,5 +234,10 @@ public class SpotifyAuthService {
         try (OutputStream responseBody = httpExchange.getResponseBody()) {
             responseBody.write(response);
         }
+    }
+
+    private String buildRedirectUri() {
+        int actualPort = callbackServer.getAddress().getPort();
+        return "http://127.0.0.1:" + actualPort + "/callback";
     }
 }

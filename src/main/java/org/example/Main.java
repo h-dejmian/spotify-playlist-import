@@ -19,7 +19,7 @@ public class Main {
 
         SpotifyAuthService authService = new SpotifyAuthService(
                 clientId,
-                redirectUri
+                8080
         );
 
         SpotifyTokenService tokenService = new SpotifyTokenService(HttpClient.newHttpClient(), clientId, redirectUri);

@@ -27,10 +27,10 @@ public class SpotifyTokenService {
 
     public SpotifyTokenService(HttpClient httpClient, String clientId,
                                String redirectUri, URI tokenEndpoint) {
-        this.httpClient = httpClient;
-        this.clientId = clientId;
-        this.redirectUri = redirectUri;
-        this.tokenEndpoint = tokenEndpoint;
+        this.httpClient = Objects.requireNonNull(httpClient);
+        this.clientId = Objects.requireNonNull(clientId);
+        this.redirectUri = Objects.requireNonNull(redirectUri);
+        this.tokenEndpoint = Objects.requireNonNull(tokenEndpoint);
     }
 
     public SpotifyTokenResponse exchangeCodeForToken(AuthorizationResult authorizationResult) {
