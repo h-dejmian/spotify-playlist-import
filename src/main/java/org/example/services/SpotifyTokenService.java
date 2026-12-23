@@ -1,5 +1,6 @@
 package org.example.services;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.example.AuthorizationResult;
 import org.example.SpotifyTokenResponse;
@@ -19,6 +20,7 @@ public class SpotifyTokenService {
     private final String redirectUri;
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final URI tokenEndpoint;
+    private static final int HTTP_RESPONSE_STATUS_OK = 200;
 
     public SpotifyTokenService(HttpClient httpClient, String clientId, String redirectUri) {
         this(httpClient, clientId, redirectUri,
@@ -51,10 +53,13 @@ public class SpotifyTokenService {
 
         try {
             HttpResponse<String> response = httpClient.send(request, HttpResponse.BodyHandlers.ofString());
-            if (response.statusCode() != 200) {
+            if (response.statusCode() != HTTP_RESPONSE_STATUS_OK) {
                 throw new RuntimeException("Błąd SpotifyAPI: " + response.statusCode() + "-" + response.body());
             }
             return objectMapper.readValue(response.body(), SpotifyTokenResponse.class);
+        }
+        catch (JsonProcessingException e) {
+            throw new RuntimeException("Problem podczas przetwarzania JSON.", e);
         }
         catch (IOException e) {
             throw new RuntimeException("Nie udało się skomunikować ze Spotify.", e);

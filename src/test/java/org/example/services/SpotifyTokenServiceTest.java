@@ -27,10 +27,12 @@ public class SpotifyTokenServiceTest {
     private SpotifyTokenService tokenService;
     private AuthorizationResult authorizationResult;
     private String response;
+    private static final int HTTP_RESPONSE_STATUS_OK = 200;
+    private static final int STATUS_CODE_BAD_REQUEST = 400;
 
     @BeforeEach
     void setUp() throws IOException {
-        responseStatusCode = 200;
+        responseStatusCode = HTTP_RESPONSE_STATUS_OK;
         httpClient = HttpClient.newHttpClient();
         server = HttpServer.create(
                 new InetSocketAddress("127.0.0.1", 0),
@@ -117,7 +119,7 @@ public class SpotifyTokenServiceTest {
 
     @Test
     void shouldThrowExceptionWhenSpotifyReturnsError() {
-        responseStatusCode = 400;
+        responseStatusCode = STATUS_CODE_BAD_REQUEST;
 
         RuntimeException exception = assertThrows(
                 RuntimeException.class,

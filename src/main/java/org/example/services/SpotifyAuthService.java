@@ -31,6 +31,8 @@ public class SpotifyAuthService {
     private static final String SCOPE_PLAYLIST_MODIFY_PRIVATE = "playlist-modify-private";
     private static final int MAX_PORT_VALUE = 65535;
     private static final int MIN_PORT_VALUE = 0;
+    private static final int HTTP_RESP_STATUS_BAD_REQUEST = 400;
+    private static final int HTTP_RESPONSE_STATUS_OK = 200;
 
     private final String clientId;
     private final int callbackPort;
@@ -172,7 +174,7 @@ public class SpotifyAuthService {
 
             String returnedState = queryParams.get("state");
             if (!Objects.equals(state, returnedState)) {
-                sendResponse(httpExchange, 400, "Nieprawidłowy parametr stanu. Autoryzacja zakończona niepowodzeniem.");
+                sendResponse(httpExchange, HTTP_RESP_STATUS_BAD_REQUEST, "Nieprawidłowy parametr stanu. Autoryzacja zakończona niepowodzeniem.");
                 authorizationError = "Nieprawidłowy parametr state.";
                 authorizationLatch.countDown();
                 return;
@@ -181,20 +183,20 @@ public class SpotifyAuthService {
             String error = queryParams.get("error");
             if (error != null) {
                 authorizationError = error;
-                sendResponse(httpExchange, 400, "Spotify odrzuciło autoryzację: " + error);
+                sendResponse(httpExchange, HTTP_RESP_STATUS_BAD_REQUEST, "Spotify odrzuciło autoryzację: " + error);
                 authorizationLatch.countDown();
                 return;
             }
 
             authorizationCode = queryParams.get("code");
             if (authorizationCode == null || authorizationCode.isBlank()) {
-                sendResponse(httpExchange, 400, "Nie otrzymano kodu autoryzacyjnego.");
+                sendResponse(httpExchange, HTTP_RESP_STATUS_BAD_REQUEST, "Nie otrzymano kodu autoryzacyjnego.");
                 authorizationError = "Nie otrzymano kodu autoryzacyjnego.";
                 authorizationLatch.countDown();
                 return;
             }
 
-            sendResponse(httpExchange, 200, "Autoryzacja zakończona powodzeniem. Można zamknąć to okno.");
+            sendResponse(httpExchange, HTTP_RESPONSE_STATUS_OK, "Autoryzacja zakończona powodzeniem. Można zamknąć to okno.");
             authorizationLatch.countDown();
         } finally {
             httpExchange.close();
