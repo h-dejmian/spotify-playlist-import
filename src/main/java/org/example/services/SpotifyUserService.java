@@ -1,9 +1,8 @@
 package org.example.services;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.JsonMappingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import org.example.SpotifyUser;
+import org.example.models.SpotifyUser;
 
 import java.io.IOException;
 import java.net.URI;

@@ -2,7 +2,7 @@ package org.example.services;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.sun.net.httpserver.HttpServer;
-import org.example.SpotifyUser;
+import org.example.models.SpotifyUser;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
